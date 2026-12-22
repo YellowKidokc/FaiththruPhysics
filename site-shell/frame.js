@@ -38,7 +38,7 @@
   const CSS = `
   :root {
     --shell-bg:#070707; --shell-panel:#0f0f0f; --shell-border:#222;
-    --shell-text:#e0e0e0; --shell-muted:#888; --shell-topbar-h:150px; --shell-dock-h:84px;
+    --shell-text:#e0e0e0; --shell-muted:#888; --shell-topbar-h:58px; --shell-dock-h:84px;
     --shell-gold:#d4af37; --shell-gold-rgb:212,175,55;
     --shell-blue:#4a9eff; --shell-purple:#a855f7; --shell-teal:#2dd4bf; --shell-red:#dc2626;
   }
@@ -46,7 +46,7 @@
   body { padding-top: var(--shell-topbar-h); padding-bottom: var(--shell-dock-h); }
 
   .site-shell-topbar {
-    position: fixed; top:0; left:0; right:0; min-height: var(--shell-topbar-h);
+    position: fixed; top:0; left:0; right:0; min-height: 0;
     background: rgba(7,7,7,.97); border-bottom:1px solid var(--shell-border);
     backdrop-filter: blur(14px); z-index:9999;
     display:flex; flex-direction:column; overflow:hidden;
@@ -66,7 +66,6 @@
   }
   .shell-tb-row { display:flex; align-items:center; width:100%; padding:0 1.1rem; position:relative; z-index:1; }
   .shell-tb-top { justify-content:space-between; gap:1rem; min-height:54px; border-bottom:1px solid rgba(255,255,255,.06); padding-top:.25rem; padding-bottom:.25rem; }
-  .shell-tb-bottom { justify-content:center; gap:1.2rem; min-height:calc(var(--shell-topbar-h) - 54px); padding-top:.35rem; padding-bottom:.5rem; }
 
   .shell-tb-home, .shell-tb-series {
     flex-shrink:0; color:#999; text-decoration:none; font-size:.95rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
@@ -91,37 +90,19 @@
   .shell-domain-pill b { color:#fff; font-weight:900; }
   .shell-domain-dot { width:6px; height:6px; border-radius:50%; background:var(--pill); box-shadow:0 0 10px color-mix(in srgb, var(--pill) 70%, transparent); }
 
-  .shell-ladder-link { flex-shrink:0; color:#555; font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; text-decoration:none; white-space:nowrap; transition:color .2s; }
-  .shell-ladder-link:hover { color:var(--shell-red); }
-  .shell-ladder-tabs { display:inline-flex; border:1px solid #333; border-radius:999px; overflow:hidden; background:rgba(0,0,0,.35); }
-  .shell-ladder-tab { padding:.7rem 1.3rem; border:none; background:transparent; color:#7d7d7d;
-    font-family:ui-monospace, 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace;
-    font-size:1.05rem; font-weight:900; letter-spacing:.08em; text-transform:uppercase; cursor:pointer;
-    transition:all .25s ease; border-left:1px solid #333; white-space:nowrap;
-  }
-  .shell-ladder-tab:first-child { border-left:none; }
-  .shell-ladder-tab:hover { color:#fff; background:rgba(255,255,255,.04); }
-  .shell-ladder-tab.active { color:var(--shell-gold); background:#000; border-color:var(--shell-gold); box-shadow:inset 0 0 22px rgba(var(--shell-gold-rgb),.12); }
-  .shell-ladder-tab.active + .shell-ladder-tab { border-left-color:var(--shell-gold); }
+
 
   @media (max-width:1100px){
-    :root { --shell-topbar-h:190px; }
+    :root { --shell-topbar-h:58px; }
     .shell-tb-top { min-height:58px; }
-    .shell-tb-bottom { min-height:calc(var(--shell-topbar-h) - 58px); gap:.7rem; }
-    .shell-ladder-tab { font-size:.92rem; padding:.6rem 1rem; }
     .shell-tb-domains { justify-content:flex-start; }
   }
   @media (max-width:720px){
-    :root { --shell-topbar-h:230px; }
+    :root { --shell-topbar-h:58px; }
     .shell-tb-row { padding:0 .75rem; }
     .shell-tb-top { flex-wrap:wrap; gap:.4rem; min-height:auto; padding-top:.4rem; padding-bottom:.3rem; }
     .shell-tb-home, .shell-tb-series { font-size:.78rem; }
     .shell-tb-domains { order:3; flex-basis:100%; justify-content:center; margin-top:.2rem; }
-    .shell-tb-bottom { gap:.35rem; min-height:auto; padding-top:.4rem; padding-bottom:.55rem; flex-wrap:wrap; }
-    .shell-ladder-link { display:none; }
-    .shell-ladder-tabs { border-radius:.6rem; flex-wrap:wrap; justify-content:center; }
-    .shell-ladder-tab { font-size:.85rem; padding:.55rem .85rem; border-left:none; border-bottom:1px solid #222; flex:1 1 auto; }
-    .shell-ladder-tab:last-child { border-bottom:none; }
   }
 
   .site-shell-dock {
@@ -207,12 +188,6 @@
     return DEFAULT_DOMAINS;
   }
 
-  function getReadingMode(){
-    const meta = getPageMeta();
-    const level = (meta.reading_level || meta.readingLevel || '').toString().toLowerCase();
-    const map = { easy:'easy', story:'easy', plain:'standard', standard:'standard', academic:'academic', test:'academic', proof:'proof', math:'math', claims:'math' };
-    return map[level] || 'standard';
-  }
 
   function fmt(s){
     if(!s||isNaN(s)) return '0:00';
@@ -245,17 +220,7 @@
         <nav class="shell-tb-domains" aria-label="Domain profile">${domainPills}</nav>
         <a class="shell-tb-series" href="${SITE_HOME}${SERIES_PATH}">☰ Series</a>
       </div>
-      <div class="shell-tb-row shell-tb-bottom">
-        <a class="shell-ladder-link" href="#prev">← Prev</a>
-        <div class="shell-ladder-tabs" role="tablist" aria-label="Reading ladder">
-          <button class="shell-ladder-tab" data-reader-mode="easy" type="button">Story</button>
-          <button class="shell-ladder-tab active" data-reader-mode="standard" type="button">Plain</button>
-          <button class="shell-ladder-tab" data-reader-mode="academic" type="button">Test</button>
-          <button class="shell-ladder-tab" data-reader-mode="proof" type="button">Proof</button>
-          <button class="shell-ladder-tab" data-reader-mode="math" type="button">Math</button>
-        </div>
-        <a class="shell-ladder-link" href="#next">Next →</a>
-      </div>`;
+      `;
     return nav;
   }
 
@@ -298,35 +263,11 @@
     const topbar = buildTopBar();
     document.body.insertBefore(topbar, document.body.firstChild);
 
-    // Set initial active ladder tab from page meta
-    const initialMode = getReadingMode();
-    document.querySelectorAll('.shell-ladder-tab').forEach(t => t.classList.remove('active'));
-    const initialTab = document.querySelector(`.shell-ladder-tab[data-reader-mode="${initialMode}"]`);
-    if (initialTab) initialTab.classList.add('active');
-
-    // Wire prev/next from article-meta if available
-    const meta = getPageMeta();
-    const prevLink = topbar.querySelector('.shell-ladder-link[href="#prev"]');
-    const nextLink = topbar.querySelector('.shell-ladder-link[href="#next"]');
-    if (prevLink && meta.prev) prevLink.href = meta.prev;
-    if (nextLink && meta.next) nextLink.href = meta.next;
-
-    const wave = document.getElementById('shellGoldWave');
-    function triggerWave(){
-      wave.classList.remove('active');
-      void wave.offsetWidth;
-      wave.classList.add('active');
-      setTimeout(() => wave.classList.remove('active'), 900);
-    }
-    document.querySelectorAll('.shell-ladder-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.shell-ladder-tab').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        triggerWave();
-        const mode = tab.dataset.readerMode;
-        document.body.dispatchEvent(new CustomEvent('shell:readerMode', {detail:{mode}}));
-      });
-    });
+    // Keep the article aligned when the remaining domain row wraps.
+    const syncHeight = () => document.documentElement.style.setProperty('--shell-topbar-h', topbar.offsetHeight + 'px');
+    syncHeight();
+    if (window.ResizeObserver) new ResizeObserver(syncHeight).observe(topbar);
+    else window.addEventListener('resize', syncHeight);
     document.querySelectorAll('.shell-domain-pill').forEach(pill => {
       pill.addEventListener('click', () => {
         const domain = pill.dataset.domain;
